@@ -3,6 +3,6 @@
    La fenêtre s'affiche une seule fois par version, et jamais à la toute première ouverture. */
 export default {
   '1.0.0': [
-    'Première version de l\'appli.',
+    'Première version du Hub : météo, planning, séance du jour, toutes tes applis et leurs stats.',
   ],
 };

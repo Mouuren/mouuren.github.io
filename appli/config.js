@@ -1,5 +1,5 @@
 /* ============================================================
-   config.js : LE fichier à modifier pour créer une appli.
+   config.js : configuration du Hub (tableau de bord du matin et accès à toutes les applis).
    Il est dans appli/, donc une mise à jour du socle ne le touche jamais.
    Après un changement de nom, de couleur ou de logo : ouvrir outils/preparer.html
    pour refaire le manifest et les icônes.
@@ -8,73 +8,83 @@ const CONFIG = {
 
   // ---------- L'appli ----------
   appli: {
-    id: 'exemple',              // court, minuscules, sans espace ni accent. Sert de préfixe aux tables (exemple_notes),
-                                // au stockage du navigateur et au cache. Ne plus le changer une fois l'appli utilisée.
-    nom: 'Exemple',             // nom complet (titre de l'onglet, barre latérale)
-    nomCourt: 'Exemple',        // sous l'icône de l'iPhone : 12 caractères maximum
-    description: 'Une appli créée avec modele-appli.',
+    id: 'hub',                  // préfixe des tables (hub_agendas…), du stockage et du cache. Ne plus le changer.
+    nom: 'Hub',
+    nomCourt: 'Hub',
+    description: 'Le tableau de bord du matin et la porte d\'entrée de toutes mes applis.',
     version: '1.0.0',           // à monter à chaque livraison : renouvelle le cache et affiche le Quoi de neuf
   },
 
-  // ---------- Identité (voir le catalogue du design system) ----------
+  // ---------- Identité : piste Aube, titres Space Grotesk, logo « soleil aube » ----------
   identite: {
-    dominante: '#2f6bff',       // couleur pour agir : boutons, onglet actif
+    dominante: '#6d4aff',
     texteSurDominante: '#ffffff',
-    secondaire: null,           // facultative, ex. pour la progression. null = même que la dominante
-    teinte: 2,                  // fonds légèrement teintés par la dominante : 0 (gris neutres) à 6
-    policeTitre: null,          // null = Inter. Sinon : { nom: 'Outfit', fichier: 'appli/polices/outfit.woff2', graisse: 800 }
-    policeTexte: null,          // null = Inter. Même forme que policeTitre
-    arrondi: 'moyen',           // 'net', 'moyen' ou 'doux'
-    theme: 'auto',              // thème par défaut : 'auto' (suit le téléphone), 'clair' ou 'sombre'
-    onglets: 'icones',          // 'icones' (icône + libellé) ou 'texte' (libellés seuls, style Intrigue)
-    fondIcone: '#2f6bff',       // fond de l'icône d'écran d'accueil (l'iPhone n'accepte pas la transparence)
+    secondaire: '#ff5fa2',
+    teinte: 4,
+    policeTitre: { nom: 'Space Grotesk', fichier: 'appli/polices/space-grotesk-700.woff2', graisse: 700 },
+    policeTexte: null,          // Inter
+    arrondi: 'doux',
+    theme: 'auto',
+    onglets: 'icones',
+    fondIcone: '#7b3fa0',
   },
 
-  // ---------- Supabase (projet commun à toutes les applis) ----------
-  // L'URL et la clé « publishable » ne sont pas secrètes : la sécurité vient des règles RLS.
+  // ---------- Supabase (projet commun à toutes les applis, mêmes valeurs qu'Allure) ----------
   supabase: {
-    url: 'https://TON-PROJET.supabase.co',
-    cle: 'sb_publishable_A_REMPLACER',
-    vapid: 'CLE_PUBLIQUE_VAPID_A_REMPLACER',   // la même que dans Allure (notifications)
+    url: 'https://ioqsilclgezhabnxehkv.supabase.co',
+    cle: 'sb_publishable_FhOxLNq9Xd1PnvTRbB3qGA_RXOK39Ip',
+    vapid: 'BFz4YtOSvcJEEgqOuLftmGStWAFB7Mu3FZrqro4wlCwYLz4oEpjX5rBvvWUjAqdLF01yOEbkBoaFrdXNB20iFVw',
   },
 
   // ---------- Pages ----------
-  // Chaque page est un fichier de appli/pages/. 4 pages maximum dans les onglets du téléphone
-  // (Réglages est ajouté automatiquement en dernier ; au-delà, un onglet « Plus » regroupe le reste).
-  // Icônes : noms Lucide disponibles dans socle/ds/1.0/icones.svg (voir le catalogue).
   pages: [
-    { id: 'accueil', titre: 'Accueil', icone: 'house', fichier: 'accueil.js' },
-    { id: 'notes', titre: 'Notes', icone: 'notebook-pen', fichier: 'notes.js' },
-    // Page accessible sans compte (lien de partage) : elle n'apparaît pas dans les onglets.
-    // { id: 'partage', titre: 'Partage', fichier: 'partage.js', public: true },
+    { id: 'aujourdhui', titre: 'Aujourd\'hui', icone: 'sun', fichier: 'aujourdhui.js' },
+    { id: 'applis', titre: 'Applis', icone: 'layout-grid', fichier: 'applis.js' },
+    { id: 'stats', titre: 'Stats', icone: 'chart-column', fichier: 'stats.js' },
   ],
 
-  // Bloc à ajouter en haut de la page Réglages (facultatif) : fichier de appli/pages/ qui exporte reglages(el, ctx)
-  blocReglages: null,
+  // En haut de Réglages : ville, agendas, blocs d'Aujourd'hui
+  blocReglages: 'reglages-hub.js',
 
-  // ---------- Modules : true = activé ----------
+  // ---------- Modules ----------
   modules: {
-    horsLigne: true,    // l'appli s'ouvre sans réseau, les changements partent au retour du réseau
-    push: false,        // notifications (rappels ci-dessous) : demande la fonction « push » déployée une fois
-    quoiDeNeuf: true,   // fenêtre affichée une fois après chaque nouvelle version (textes dans nouveautes.js)
-    export: true,       // export JSON / CSV dans Réglages
-    stats: true,        // stats d'usage (ouvertures, temps passé, actions) pour le Hub et le Wrapped
+    horsLigne: true,
+    push: true,
+    quoiDeNeuf: true,
+    export: true,
+    stats: false,               // le Hub ne se compte pas lui-même dans les stats
   },
 
   // ---------- Données ----------
-  // Tables de l'appli SANS le préfixe : utilisées par l'export et le mode hors ligne.
-  tables: ['notes', 'parametres'],
-  // Fichiers en plus à garder pour le hors ligne (images, données…), ex. ['appli/img/fond.jpg']
-  fichiersHorsLigne: [],
+  tables: ['parametres', 'agendas', 'evenements'],
+  fichiersHorsLigne: ['appli/pages/commun.js', 'appli/pages/meteo.js', 'appli/pages/agenda.js', 'appli/pages/allure.js', 'appli/pages/usage.js'],
 
-  // ---------- Rappels (si modules.push) ----------
-  // Proposés dans Réglages, où chacun peut être activé et son heure changée.
-  // jours : 1 = lundi … 7 = dimanche. Les heures sont arrondies au quart d'heure.
-  // du / au (facultatifs, AAAA-MM-JJ) : période d'envoi. Une page peut aussi la régler avec ctx.rappels.periode(du, au)
-  // et éviter un rappel inutile avec ctx.rappels.fait(id) (socle 1.1).
+  // ---------- Notification du matin ----------
+  // Le texte est préparé par la fonction Supabase « hub » juste avant l'envoi (météo, 1er événement, séance).
+  // Ici : seulement l'heure par défaut, les jours, et le texte de secours.
   rappels: [
-    // { id: 'soir', titre: 'Petit point du soir', texte: 'Deux minutes pour noter ta journée ?', heure: '19:00', jours: [1, 2, 3, 4, 5], page: 'notes' },
+    { id: 'matin', titre: 'Ta journée', texte: 'En semaine : météo, premier cours et séance du jour.', heure: '07:00', jours: [1, 2, 3, 4, 5], page: 'aujourdhui' },
+    { id: 'matin-weekend', titre: 'Ta journée', texte: 'Le week-end : météo, planning et séance du jour.', heure: '09:00', jours: [6, 7], page: 'aujourdhui' },
   ],
+
+  // ---------- Mes applis ----------
+  // Ajouter une ligne à chaque nouvelle appli. id = l'id de l'appli (celui de son config.js, ou celui donné à usage.js
+  // pour Allure et Intrigue) : c'est lui qui relie l'appli à ses stats. Les icônes sont lues directement sur son site.
+  categories: [
+    { id: 'perso', nom: 'Vie perso', icone: 'heart' },
+    { id: 'loisirs', nom: 'Loisirs', icone: 'popcorn' },
+    { id: 'etudes', nom: 'Études et stage', icone: 'graduation-cap' },
+    { id: 'tech', nom: 'Tech et projets', icone: 'code' },
+  ],
+  applis: [
+    { id: 'allure', nom: 'Allure', categorie: 'perso', adresse: '/Allure/', icone: '/Allure/icons/icon-192.png', couleur: '#ff5a1f', description: 'Sport' },
+    { id: 'bilan', nom: 'Bilan de vie', categorie: 'perso', adresse: '/Bilan/', icone: '/Bilan/appli/icones/icone-192.png', couleur: '#00a676', description: 'Bilan du mois' },
+    { id: 'intrigue', nom: 'Intrigue', categorie: 'loisirs', adresse: '/Intrigue/', icone: '/Intrigue/icon.png', couleur: '#ff9e6d', description: 'Séries, films et mangas' },
+    { id: 'journal', nom: 'Journal de stage', categorie: 'etudes', adresse: '/Journal/', icone: '/Journal/appli/icones/icone-192.png', couleur: '#d91f3f', description: 'Une entrée par jour' },
+  ],
+
+  // Ville par défaut de la météo (modifiable dans Réglages)
+  ville: { nom: 'Bordeaux', lat: 44.8378, lon: -0.5792 },
 };
 
 self.CONFIG = CONFIG;   // lu aussi par le service worker

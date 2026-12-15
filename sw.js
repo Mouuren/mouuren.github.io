@@ -3,7 +3,9 @@
    - Réseau d'abord (code toujours à jour, en contournant le cache de GitHub Pages), cache si hors ligne.
    - Supabase n'est jamais mis en cache.
    - Toutes les applis sont sur mouuren.github.io et partagent le même espace de cache :
-     on ne supprime que les caches de CETTE appli (préfixe = id de l'appli). */
+     on ne supprime que les caches de CETTE appli (préfixe = id de l'appli).
+   - Socle 1.1.1 : une appli servie à la racine du site (dépôt mouuren.github.io, ex. le Hub) a une portée « / »
+     qui couvre aussi les autres applis. Elle ne touche alors qu'à ses propres fichiers (/, index.html, appli/, socle/, outils/). */
 importScripts('appli/config.js');
 
 const C = self.CONFIG;
@@ -26,6 +28,15 @@ const APPLI = [
   ...(C.fichiersHorsLigne ?? []),
 ];
 
+// Chemins qui appartiennent à cette appli
+const BASE = new URL('./', self.registration.scope).pathname;
+const RACINE = BASE === '/';
+function aMoi(chemin) {
+  if (!chemin.startsWith(BASE)) return false;
+  if (!RACINE) return true;
+  return chemin === '/' || chemin === '/index.html' || chemin === '/sw.js' || /^\/(appli|socle|outils)\//.test(chemin);
+}
+
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c =>
     // fichier par fichier : un fichier absent (theme.css vide, police non utilisée) ne bloque pas le reste
@@ -43,7 +54,7 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.hostname.endsWith('supabase.co') || url.hostname.endsWith('supabase.in')) return;
   const ici = url.origin === location.origin;
-  if (ici && !url.pathname.startsWith(new URL('./', self.registration.scope).pathname)) return;   // une autre appli du même site
+  if (ici && !aMoi(url.pathname)) return;   // une autre appli du même site : on ne s'en mêle pas
   e.respondWith(
     fetch(ici ? new Request(req, { cache: 'no-cache' }) : req)
       .then(rep => {
@@ -69,7 +80,7 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = new URL(e.notification.data?.url ?? './', self.registration.scope).href;
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(liste => {
-    const ouverte = liste.find(c => c.url.startsWith(self.registration.scope));
+    const ouverte = liste.find(c => c.url.startsWith(self.registration.scope) && aMoi(new URL(c.url).pathname));
     if (!ouverte) return clients.openWindow(url);
     return ouverte.focus().then(c => c.navigate(url)).catch(() => ouverte);
   }));

@@ -1,12 +1,30 @@
-/* theme.css (facultatif) : finitions de l'identité, en plus de config.js.
-   Uniquement des variables du design system (voir socle/ds/1.0 et le catalogue), par exemple :
+/* theme.css : finitions de l'identité du Hub (piste Aube). Uniquement des variables.
+   --d1, --d2, --d3 : les trois teintes du dégradé de l'aube (violet, rose, jaune). */
+:root {
+  --d1: #7b5cff; --d2: #ff5fa2; --d3: #ffb547;
+  --degrade: linear-gradient(135deg, var(--d1), var(--d2) 55%, var(--d3));
+  --carte-contour: transparent;
+  --carte-ombre: 0 1px 2px rgba(30, 10, 60, .04), 0 8px 24px rgba(30, 10, 60, .06);
+  --btn-fond: linear-gradient(110deg, var(--d1), var(--d2));
+  --btn-survol: linear-gradient(110deg, #6a48f5, #f24d93);
+  --btn-relief: 0 6px 18px rgba(109, 74, 255, .28);
+  --rayon-onglets: 24px;
+  --fond-base: #f6f5fb;
+}
 
-   :root {
-     --carte-contour: transparent;      cartes sans bordure
-     --btn-relief: 0 2px 8px rgba(0, 0, 0, .15);
-     --rayon-onglets: 99px;             onglets en pilule
-   }
-   :root[data-theme="sombre"] {
-     --fond-base: #07080d;              fond plus profond en sombre
-   }
-*/
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) {
+    --accent: #a491ff;
+    --fond-base: #0d0b14; --carte-base: #17141f; --carte-2-base: #201c2b; --bord: #2c2738;
+    --carte-contour: rgba(255, 255, 255, .05);
+    --verre: rgba(23, 20, 31, .84);
+    --btn-relief: none;
+  }
+}
+:root[data-theme="sombre"] {
+  --accent: #a491ff;
+  --fond-base: #0d0b14; --carte-base: #17141f; --carte-2-base: #201c2b; --bord: #2c2738;
+  --carte-contour: rgba(255, 255, 255, .05);
+  --verre: rgba(23, 20, 31, .84);
+  --btn-relief: none;
+}

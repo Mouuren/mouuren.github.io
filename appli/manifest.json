@@ -1,30 +1,17 @@
 {
-  "name": "Exemple",
-  "short_name": "Exemple",
-  "description": "Une appli créée avec modele-appli.",
+  "name": "Hub",
+  "short_name": "Hub",
+  "description": "Le tableau de bord du matin et la porte d'entrée de toutes mes applis.",
   "lang": "fr",
   "id": "../",
   "start_url": "../",
   "scope": "../",
   "display": "standalone",
-  "background_color": "#f4f5f7",
-  "theme_color": "#f4f5f7",
+  "background_color": "#f6f5fb",
+  "theme_color": "#f6f5fb",
   "icons": [
-    {
-      "src": "icones/icone-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icones/icone-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    },
-    {
-      "src": "icones/icone-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

@@ -1,87 +1,61 @@
-# modele-appli
+# Hub
 
-Modèle pour créer mes applis perso : PWA installable sur iPhone et site sur PC, synchronisés par Supabase, hébergés sur GitHub Pages, 0 €.
-HTML, CSS et JS sans framework, design system commun (ds 1.0).
+Le tableau de bord du matin et la porte d'entrée de toutes mes applis : météo, planning du jour (Pronote et ajouts à la main), séance du jour d'Allure, toutes les applis rangées par catégorie et leurs stats d'usage.
+PWA installable sur iPhone et site sur PC, synchronisés par Supabase, hébergés sur GitHub Pages, 0 €. Créée avec modele-appli (socle 1.1.1). Aucune API payante.
 
-## Ce qu'il y a dedans
+Adresse : https://mouuren.github.io/ (la racine du site : le dépôt s'appelle exactement `mouuren.github.io`).
 
-```
-appli/            ← propre à chaque appli, jamais écrasé par une mise à jour
-  config.js         LE fichier à modifier : nom, couleurs, polices, Supabase, pages, modules
-  pages/            une page = un fichier (accueil.js et notes.js sont des exemples)
-  nouveautes.js     textes du « Quoi de neuf »
-  logo.svg          logo (sert aussi à fabriquer les icônes)
-  icones/, manifest.json   fabriqués par outils/preparer.html
-  style.css         styles de l'appli ; theme.css : finitions facultatives
-  schema.sql        tables de l'appli
-socle/            ← commun à toutes les applis, remplacé en bloc lors d'une mise à jour
-  coquille.js       connexion, navigation, hors ligne, version
-  donnees.js        lire et écrire les tables, avec ou sans réseau
-  push.js, export.js, usage.js, reglages.js   modules
-  ds/1.0/           design system
-  sql/commun.sql    tables communes à toutes les applis (une seule fois)
-  supabase/functions/push   fonction commune (déployée une seule fois)
-outils/           preparer.html (manifest et icônes), generer-cles.html (clés de notification)
-index.html, sw.js ← socle aussi
-```
+## Pages
 
-## Une seule fois pour toutes les applis
+- **Aujourd'hui** : « Bonjour Marina » et la date, la météo (matin, midi, soir, phrase utile en cas de pluie, gel, vent fort ou chaleur), le planning du jour avec le prochain cours mis en avant, la séance du jour d'Allure avec la semaine en 7 ronds. Sur PC : un seul écran avec en plus la météo sur 5 jours, le planning de demain, les applis récentes et les stats de la semaine.
+- **Applis** : les 4 plus ouvertes cette semaine, puis toutes les applis par catégorie (sections repliables). Une appli s'ouvre dans un nouvel onglet. Sur iPhone elle s'ouvre dans Safari : iOS ne laisse pas une appli de l'écran d'accueil en ouvrir une autre.
+- **Stats** : 7 jours, 30 jours ou l'année. Par appli : ouvertures, temps passé, jours utilisés, série, graphique des 30 derniers jours. Total par catégorie.
+- **Réglages** : ville de la météo ou « ma position », agendas iCal, ordre et affichage des blocs d'Aujourd'hui, notifications du matin, thème, export.
 
-Le projet Supabase est celui d'Allure et d'Intrigue : rien à créer.
+## D'où viennent les données
 
-1. **SQL commun** : Supabase → SQL Editor → coller `socle/sql/commun.sql`, remplacer en bas `TON-PROJET` par le début de l'URL Supabase, lancer. Le secret du planificateur est repris tout seul dans la tâche d'Allure.
-2. **Fonction push** : Supabase → Edge Functions → Deploy a new function → Via Editor. Nom : `push`. Coller `socle/supabase/functions/push/index.ts`. Dans ses réglages, **désactiver « Verify JWT »** (le planificateur l'appelle sans connexion, il est protégé par CRON_SECRET). Les secrets VAPID et CRON_SECRET existent déjà grâce à Allure.
-3. **Inscriptions fermées** : Authentication → Sign In / Providers → décocher « Allow new users to sign up ». Normalement déjà fait pour Allure.
-4. **Adresses autorisées** (pour « Mot de passe oublié ») : Authentication → URL Configuration → Redirect URLs → ajouter `https://mouuren.github.io/**`.
+- **Météo** : Open-Meteo, gratuit, sans clé, appelé directement par le Hub. La dernière prévision reste affichée hors ligne.
+- **Planning** : les liens iCal (Pronote…) sont stockés dans la table `hub_agendas`, jamais dans le code du site. La fonction Supabase `hub` les lit et garde le résultat dans `hub_agenda_cache`. Le Hub rafraîchit toutes les 20 minutes quand il est ouvert. Les événements ajoutés à la main (table `hub_evenements`) marchent hors ligne.
+- **Séance du jour** : lue dans les tables d'Allure `semaines` et `seances`, en lecture seule. Même calcul que l'accueil d'Allure.
+- **Stats** : table commune `commun_usage`. Le Journal et le Bilan l'alimentent déjà. Allure et Intrigue l'alimentent avec le fichier `usage-hub.js` (étape 7). Les stats commencent ce jour-là, il n'y a pas d'historique avant.
+- **Notification du matin** : la tâche `hub-matin` appelle la fonction `hub` 5 minutes avant chaque passage de `commun-push`. Elle prépare le texte (« 6°, éclaircies, pluie vers 17 h. 8 h 30 : Base de données (+2). Séance : cardio 30 min. ») et `commun-push` l'envoie à l'heure choisie.
 
-## Créer une nouvelle appli
+## Mise en ligne (une seule fois)
 
-1. Sur GitHub, ouvrir modele-appli → **Use this template** → Create a new repository. Lui donner le nom de l'appli. Le dépôt doit être public pour GitHub Pages gratuit.
-2. Dans le nouveau dépôt, modifier **appli/config.js** :
-   - `appli` : id (court, sans accent, il préfixe les tables), nom, nom court, version ;
-   - `identite` : couleurs, polices, arrondi, thème ;
-   - `supabase` : URL, clé publique et clé VAPID publique, les mêmes qu'Allure (dans son `js/supabase.js`) ;
-   - `pages`, `modules`, `tables`, `rappels`.
-3. Remplacer **appli/logo.svg** par le logo de l'appli. Une police à soi va dans `appli/polices/` (format woff2) et se déclare dans `identite`.
-4. **Tables** : dans `appli/schema.sql`, remplacer partout `exemple_` par l'id suivi de `_` (ex. `journal_`), adapter les tables, puis le lancer dans le SQL Editor.
-5. **Activer GitHub Pages** : Settings → Pages → Deploy from a branch → main, dossier / (root). L'appli sera sur `https://mouuren.github.io/<nom-du-depot>/`.
-6. **Icônes** : ouvrir `https://mouuren.github.io/<nom-du-depot>/outils/preparer.html`, tout télécharger, mettre `manifest.json` dans `appli/` et les images dans `appli/icones/`. Commit, push.
-7. **Sur l'iPhone** : ouvrir l'adresse dans Safari → Partager → Sur l'écran d'accueil. Les notifications ne marchent que depuis l'appli installée.
+Le projet Supabase est celui d'Allure : les clés sont déjà dans `appli/config.js`.
 
-## Écrire une page
+1. **Dépôt** : sur GitHub, modele-appli → Use this template → Create a new repository, nom **exactement** `mouuren.github.io`, public. Remplacer tout son contenu par celui du dossier `mouuren.github.io` du zip, commit, push.
+2. **GitHub Pages** : Settings → Pages → Deploy from a branch → `main`, dossier `/ (root)`. Le site s'ouvre à https://mouuren.github.io/. Les autres applis (/Allure/, /Journal/…) ne changent pas.
+3. **Tables du Hub** : Supabase → SQL Editor → coller `appli/schema.sql` → Run. Il crée les tables `hub_` et la tâche planifiée `hub-matin`. On peut le relancer sans risque.
+4. **Fonction** : Supabase → Edge Functions → Deploy a new function → Via Editor, nom `hub`, coller `appli/supabase/functions/hub/index.ts` → Deploy. Puis dans les réglages de la fonction, désactiver **Verify JWT** (comme pour `push`). Le secret `CRON_SECRET` existe déjà.
+5. **iPhone** : ouvrir https://mouuren.github.io/ dans Safari → Partager → Sur l'écran d'accueil. Se connecter avec le compte habituel.
+6. **Réglages du Hub** : Agendas → coller le lien iCal de Pronote (« Où trouver le lien » explique comment) → Vérifier et ajouter. Puis Notifications → Activer, et cocher « Ta journée » en semaine et/ou le week-end.
+7. **Stats d'Allure et d'Intrigue** : copier `usage-hub.js` et `index.html` du dossier `pour-Allure` dans le dépôt Allure, et ceux de `pour-Intrigue` dans le dépôt Intrigue, en remplaçant. Commit, push (messages dans les fichiers COMMIT). Ces `index.html` sont ceux livrés le 14/12 avec 3 lignes en plus à la fin ; rien d'autre ne change, pas même le cache.
 
-Un fichier dans `appli/pages/`, déclaré dans `config.pages` :
+Vérifier que tout est en place : Supabase → Database → Cron Jobs doit montrer `commun-push` (toutes les 15 min) et `hub-matin` (à 10, 25, 40 et 55).
 
-```js
-export async function afficher(el, ctx) {
-  const notes = ctx.donnees('notes');                        // table journal_notes, hors ligne compris
-  const liste = await notes.lister({ ordre: 'cree_le', desc: true });
-  el.innerHTML = `<ul class="liste">${liste.map(n => `<li>${ctx.echapper(n.texte)}</li>`).join('')}</ul>`;
-}
-export function rafraichir() { … }   // facultatif : appelé au retour au premier plan et après une synchro
-```
+## Ajouter une appli au Hub
 
-`ctx` contient : `donnees(table)` (lister, lire, ajouter, modifier, supprimer), `parametres` (lire, ecrire), `usage.action()`, `rappels` (fait, periode : voir socle/push.js), `sb` (client Supabase), `utilisateur`, `entete` (zone à droite du titre), `lien` (paramètres après `#page?`), `aller(id)`, `toast(texte)`, `echapper(texte)`, `icone(nom)`, `config`.
-Les composants (boutons, cartes, listes, fenêtres…) sont ceux du design system : voir son catalogue.
+Dans `appli/config.js`, liste `applis` : une ligne avec son `id` (celui de son config.js), son nom, sa catégorie, son adresse et son icône. Les catégories sont dans la liste `categories`. Monter `version`, commit, push.
 
 ## Livrer une nouvelle version
 
-1. Monter `version` dans `appli/config.js` (ex. 1.0.0 → 1.1.0). Le cache se renouvelle tout seul, il n'y a plus de liste de fichiers à tenir.
-2. Ajouter les nouveautés de cette version dans `appli/nouveautes.js`.
-3. Commit, push. Une appli restée ouverte sur l'iPhone affiche « Nouvelle version disponible » en revenant au premier plan.
+Monter `version` dans `appli/config.js`, ajouter les nouveautés dans `appli/nouveautes.js`, commit, push.
 
 ## Mettre à jour le socle
 
-Remplacer `socle/`, `outils/`, `index.html` et `sw.js` par ceux de la nouvelle version de modele-appli. Ne jamais toucher à `appli/`, où sont les clés et la config. Voir `socle/VERSION.md`.
+Remplacer `socle/`, `outils/`, `index.html` et `sw.js` par ceux de modele-appli. Ne jamais toucher à `appli/` (config, clés, pages). Le socle 1.1.1 du Hub ne change que `sw.js` : à la racine du site, le service worker ne touche qu'aux fichiers du Hub, jamais à ceux des autres applis.
 
-Passage de 1.0 à 1.1 (une seule fois pour toutes les applis) : lancer `socle/sql/maj-1.1.sql` dans le SQL Editor, puis redéployer la fonction `push` avec le nouveau `socle/supabase/functions/push/index.ts`.
+## Fichiers propres au Hub (appli/)
 
-## Règles du projet (rappel)
-
-- Inscriptions fermées. Les accès publics passent par la clé publique et une fonction SQL qui ne renvoie que ce qui est partagé (exemple commenté dans `appli/schema.sql`), jamais par signInAnonymously.
-- Aucun service payant : tout reste dans les offres gratuites de Supabase et GitHub Pages.
-- Toutes les applis partagent mouuren.github.io : le stockage, la session et le cache de chaque appli sont préfixés par son id.
-
-## Tester sur l'ordinateur
-
-Un service worker ne marche pas en ouvrant `index.html` par double-clic. Lancer un petit serveur dans le dossier, par exemple `python -m http.server 8000`, puis ouvrir http://localhost:8000.
+```
+config.js              identité, Supabase, pages, modules, notifications du matin, liste des applis et catégories, ville
+schema.sql             tables hub_ (parametres, agendas, evenements, agenda_cache), RLS, tâche hub-matin
+supabase/functions/hub/index.ts   lecture des iCal et texte de la notification du matin
+pages/aujourdhui.js    tableau de bord du matin
+pages/applis.js        récentes et catégories
+pages/stats.js         stats d'usage
+pages/reglages-hub.js  bloc en haut de Réglages
+pages/meteo.js, agenda.js, allure.js, usage.js, commun.js   données et outils partagés
+style.css, theme.css, logo.svg, icones/, polices/, manifest.json, nouveautes.js, LICENCES.md
+```

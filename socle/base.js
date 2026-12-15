@@ -1,7 +1,7 @@
 /* socle/base.js : ce dont tous les modules ont besoin (config, client Supabase, stockage local). */
 export const CONFIG = window.CONFIG;
 export const ID = CONFIG.appli.id;
-export const VERSION_SOCLE = '1.1.0';
+export const VERSION_SOCLE = '1.1.1';
 
 // Toutes les applis sont sur mouuren.github.io : elles partagent le stockage du navigateur.
 // Chaque clé est donc préfixée par l'id de l'appli, et chaque appli a sa propre session Supabase.

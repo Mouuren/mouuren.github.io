@@ -1,5 +1,10 @@
 # Socle de modele-appli
 
+Version 1.1.1 (15/12/2026) : appli à la racine du site.
+- sw.js : une appli servie à https://mouuren.github.io/ (dépôt « mouuren.github.io », comme le Hub) ne met en cache
+  et n'intercepte que ses propres fichiers, jamais ceux des autres applis du site. Aucun changement pour les autres applis.
+- Rien à faire dans Supabase.
+
 Version 1.1.0 (14/12/2026) : rappels plus malins.
 - Un rappel peut être limité à une période (ctx.rappels.periode(du, au)) et sauté quand c'est déjà fait (ctx.rappels.fait(id)).
 - SQL : 3 colonnes en plus dans commun_rappels (du, au, fait_le). Pour une base déjà en 1.0 : lancer socle/sql/maj-1.1.sql.
