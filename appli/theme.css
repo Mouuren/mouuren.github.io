@@ -1,0 +1,12 @@
+/* theme.css (facultatif) : finitions de l'identité, en plus de config.js.
+   Uniquement des variables du design system (voir socle/ds/1.0 et le catalogue), par exemple :
+
+   :root {
+     --carte-contour: transparent;      cartes sans bordure
+     --btn-relief: 0 2px 8px rgba(0, 0, 0, .15);
+     --rayon-onglets: 99px;             onglets en pilule
+   }
+   :root[data-theme="sombre"] {
+     --fond-base: #07080d;              fond plus profond en sombre
+   }
+*/

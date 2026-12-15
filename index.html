@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Appli</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Appli">
+  <link rel="manifest" href="appli/manifest.json">
+  <link rel="apple-touch-icon" href="appli/icones/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="appli/icones/favicon-32.png">
+
+  <!-- Ordre important : config, identité, puis design system (pas de flash de thème) -->
+  <script src="appli/config.js"></script>
+  <script src="socle/avant.js"></script>
+  <script src="socle/ds/1.0/ds.js"></script>
+  <link rel="stylesheet" href="socle/ds/1.0/tokens.css">
+  <link rel="stylesheet" href="socle/ds/1.0/base.css">
+  <link rel="stylesheet" href="socle/ds/1.0/composants.css">
+  <link rel="stylesheet" href="socle/coquille.css">
+  <link rel="stylesheet" href="appli/theme.css">
+  <link rel="stylesheet" href="appli/style.css">
+  <script src="socle/lib/supabase.js"></script>
+  <script type="module" src="socle/coquille.js"></script>
+</head>
+<body>
+  <div id="demarrage" class="demarrage" aria-hidden="true"></div>
+  <noscript><p style="padding:24px">Cette appli a besoin de JavaScript.</p></noscript>
+</body>
+</html>

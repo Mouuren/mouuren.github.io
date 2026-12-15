@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Préparer le manifest et les icônes</title>
+<script src="../appli/config.js"></script>
+<link rel="stylesheet" href="../socle/ds/1.0/tokens.css">
+<link rel="stylesheet" href="../socle/ds/1.0/base.css">
+<link rel="stylesheet" href="../socle/ds/1.0/composants.css">
+<style>
+  .page { max-width: 760px; padding-bottom: 48px; }
+  .apercus { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+  .apercus figure { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; }
+  .apercus canvas { border-radius: 22%; box-shadow: var(--ombre-2); background: var(--carte-2); }
+  .apercus figcaption { font-size: var(--t-legende); color: var(--doux); }
+  pre { background: var(--carte-2); padding: 12px; border-radius: 12px; overflow: auto; font-size: 13px; }
+  .reglages { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
+  .reglages input[type="color"] { width: 64px; height: 44px; border: 0; background: none; padding: 0; }
+  ol li + li { margin-top: 6px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Manifest et icônes</h1>
+  <p class="doux">Cette page lit <strong>appli/config.js</strong> et <strong>appli/logo.svg</strong>. Rien n'est envoyé nulle part : tout est fait dans ton navigateur.</p>
+  <p id="erreur" class="carte" hidden></p>
+
+  <div class="carte">
+    <div class="reglages">
+      <label class="champ"><span>Fond de l'icône</span><input type="color" id="fond"></label>
+      <label class="champ" style="flex:1"><span>Marge autour du logo : <b id="marge-val"></b></span><input type="range" id="marge" min="0" max="30" value="0"></label>
+    </div>
+    <small class="doux">Pour garder ces réglages, reporte la couleur dans config.js (identite.fondIcone).</small>
+  </div>
+
+  <div class="apercus" id="apercus"></div>
+
+  <div class="carte">
+    <h3>Ce qu'il faut faire</h3>
+    <ol>
+      <li>Clique sur « Tout télécharger » (le navigateur peut demander d'autoriser plusieurs téléchargements).</li>
+      <li>Mets <strong>manifest.json</strong> dans <strong>appli/</strong>, et les images dans <strong>appli/icones/</strong>, en remplaçant les anciennes.</li>
+      <li>Monte la version dans config.js, puis commit et push.</li>
+      <li>Sur l'iPhone, une icône déjà installée ne change pas toute seule : supprime l'appli de l'écran d'accueil et ajoute-la de nouveau.</li>
+    </ol>
+    <button class="btn grand" id="tout">Tout télécharger</button>
+  </div>
+
+  <h3>manifest.json</h3>
+  <pre id="manifest"></pre>
+</main>
+
+<script>
+(async () => {
+  const C = window.CONFIG;
+  const erreur = t => { const e = document.getElementById('erreur'); e.hidden = false; e.textContent = t; };
+  if (!C) return erreur('appli/config.js est introuvable ou contient une erreur. Ouvre cette page depuis le site (GitHub Pages ou un petit serveur local), pas en double-cliquant sur le fichier.');
+
+  let svg;
+  try { svg = await (await fetch('../appli/logo.svg', { cache: 'no-store' })).text(); }
+  catch { return erreur('appli/logo.svg est introuvable.'); }
+  // Taille explicite, sinon certains navigateurs dessinent le SVG en tout petit
+  if (!/<svg[^>]*\swidth=/.test(svg)) svg = svg.replace('<svg', '<svg width="1024" height="1024"');
+  const img = new Image();
+  img.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  await img.decode();
+
+  const fond = document.getElementById('fond'), marge = document.getElementById('marge');
+  fond.value = C.identite.fondIcone || C.identite.dominante || '#ffffff';
+
+  const FICHIERS = [
+    { nom: 'icone-512.png', taille: 512 },
+    { nom: 'icone-192.png', taille: 192 },
+    { nom: 'apple-touch-icon.png', taille: 180 },
+    { nom: 'icone-maskable-512.png', taille: 512, masquable: true },   // Android découpe un cercle : marge de sécurité
+    { nom: 'favicon-32.png', taille: 32, transparent: true },
+  ];
+
+  function dessiner(f) {
+    const c = document.createElement('canvas');
+    c.width = c.height = f.taille;
+    const g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    if (!f.transparent) { g.fillStyle = fond.value; g.fillRect(0, 0, f.taille, f.taille); }
+    const m = f.taille * Math.max(+marge.value / 100, f.masquable ? 0.12 : 0, f.transparent ? 0 : 0);
+    g.drawImage(img, m, m, f.taille - 2 * m, f.taille - 2 * m);
+    return c;
+  }
+
+  const fondPage = C.identite.theme === 'sombre' ? '#0b0d12' : '#f4f5f7';
+  const manifest = {
+    name: C.appli.nom,
+    short_name: C.appli.nomCourt || C.appli.nom,
+    description: C.appli.description || '',
+    lang: 'fr',
+    id: '../',
+    start_url: '../',
+    scope: '../',
+    display: 'standalone',
+    background_color: fondPage,
+    theme_color: fondPage,
+    icons: [
+      { src: 'icones/icone-192.png', sizes: '192x192', type: 'image/png' },
+      { src: 'icones/icone-512.png', sizes: '512x512', type: 'image/png' },
+      { src: 'icones/icone-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
+  };
+  document.getElementById('manifest').textContent = JSON.stringify(manifest, null, 2);
+
+  let toiles = [];
+  function apercu() {
+    document.getElementById('marge-val').textContent = marge.value + ' %';
+    toiles = FICHIERS.map(f => ({ ...f, toile: dessiner(f) }));
+    document.getElementById('apercus').innerHTML = '';
+    for (const t of toiles) {
+      const fig = document.createElement('figure');
+      const vue = t.toile.cloneNode(); vue.getContext('2d').drawImage(t.toile, 0, 0);
+      vue.style.width = vue.style.height = Math.max(32, Math.min(128, t.taille / 2)) + 'px';
+      if (t.masquable) vue.style.borderRadius = '50%';
+      fig.append(vue, Object.assign(document.createElement('figcaption'), { textContent: t.nom }));
+      document.getElementById('apercus').appendChild(fig);
+    }
+  }
+  fond.oninput = marge.oninput = apercu;
+  apercu();
+
+  const telecharger = (nom, blob) => {
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: nom });
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  document.getElementById('tout').onclick = async () => {
+    telecharger('manifest.json', new Blob([JSON.stringify(manifest, null, 2) + '\n'], { type: 'application/json' }));
+    for (const t of toiles) { await pause(300); telecharger(t.nom, await new Promise(r => t.toile.toBlob(r, 'image/png'))); }
+  };
+  window.preparer = { toiles, manifest, dessiner, FICHIERS };   // utilisé pour les tests automatiques
+})();
+</script>
+</body>
+</html>

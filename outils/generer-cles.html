@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Générer les clés de notification</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0d0e11; color: #f3f4f6; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+  button { font: inherit; font-weight: 600; padding: 12px 20px; border: 0; border-radius: 12px; background: #c8f53c; color: #0d0e11; cursor: pointer; }
+  label { display: block; margin: 18px 0 6px; font-weight: 600; }
+  textarea { width: 100%; font: 13px ui-monospace, monospace; background: #16181d; color: #f3f4f6; border: 1px solid #262932; border-radius: 10px; padding: 10px; resize: none; }
+  .note { color: #8b8f99; font-size: .9rem; }
+  .danger { color: #f87171; }
+</style>
+</head>
+<body>
+<h1>Clés de notification</h1>
+<p class="note">À n'utiliser que si le projet Supabase n'a pas encore de clés. Tes applis partagent le même projet : si Allure a déjà ses clés, reprends simplement sa clé publique (VAPID_PUBLIC_KEY dans js/supabase.js d'Allure). Générer de nouvelles clés couperait les notifications d'Allure.</p>
+<p class="note">Les clés sont créées dans ton navigateur, rien n'est envoyé nulle part.</p>
+<button id="go">Générer mes clés</button>
+
+<div id="res" hidden>
+  <label for="pub">Clé publique → à coller dans <code>appli/config.js</code> (supabase.vapid) et dans Supabase (secret VAPID_PUBLIC_KEY)</label>
+  <textarea id="pub" rows="3" readonly></textarea>
+  <label for="priv">Clé privée → à coller seulement dans Supabase (secret VAPID_PRIVATE_KEY)</label>
+  <textarea id="priv" rows="2" readonly></textarea>
+  <label for="cron">Mot de passe du planificateur → à coller dans Supabase (secret CRON_SECRET) et dans la commande SQL de socle/sql/commun.sql</label>
+  <textarea id="cron" rows="2" readonly></textarea>
+  <p class="danger">Ne mets jamais la clé privée ni le mot de passe sur GitHub et ne les envoie à personne. Garde cette page ouverte jusqu'à avoir tout copié : si tu la fermes, il faudra générer de nouvelles clés.</p>
+</div>
+
+<script>
+  const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  document.getElementById('go').onclick = async () => {
+    const paire = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const pub = await crypto.subtle.exportKey('raw', paire.publicKey);          // 65 octets
+    const jwk = await crypto.subtle.exportKey('jwk', paire.privateKey);         // d = clé privée (32 octets)
+    document.getElementById('pub').value = b64url(pub);
+    document.getElementById('priv').value = jwk.d;
+    document.getElementById('cron').value = b64url(crypto.getRandomValues(new Uint8Array(24)));
+    document.getElementById('res').hidden = false;
+    document.getElementById('go').textContent = 'Générer de nouvelles clés';
+  };
+</script>
+</body>
+</html>

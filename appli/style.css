@@ -1,0 +1,6 @@
+/* style.css : styles propres à l'appli. Ils gagnent toujours sur le design system (couches CSS).
+   Utiliser les variables de rôle (--accent, --carte, --doux…) plutôt que des couleurs en dur. */
+
+.note-texte { white-space: pre-wrap; }
+.formulaire-note { display: flex; flex-direction: column; gap: var(--e-3); }
+.formulaire-note textarea { min-height: 96px; resize: vertical; }

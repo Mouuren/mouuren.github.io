@@ -1,0 +1,50 @@
+/* socle/coquille.css : styles de la coquille (connexion, bandeaux, Réglages, « Plus »).
+   Dans une couche du socle : le CSS de l'appli (appli/style.css) gagne toujours. */
+@layer ds.composants {
+  /* Écran blanc le temps du démarrage */
+  .demarrage { min-height: 100vh; min-height: 100dvh; background: var(--fond); }
+
+  /* Onglets visibles seulement sur téléphone ou seulement sur PC */
+  @media (max-width: 899px) { .solo-pc { display: none !important; } }
+  @media (min-width: 900px) { .solo-mobile { display: none !important; } }
+
+  /* Connexion */
+  .page.etroite { max-width: 440px; }
+  .connexion { min-height: 100vh; min-height: 100dvh; justify-content: center; align-items: stretch; text-align: center; }
+  .connexion h1 { font-size: var(--t-titre-2); }
+  .connexion form { text-align: left; display: flex; flex-direction: column; gap: var(--e-4); }
+  .logo-connexion { margin: 0 auto; border-radius: 22%; }
+  .message { min-height: 1.5em; color: var(--ko); font-size: var(--t-petit); }
+  .message:empty { display: none; }
+
+  /* Bandeaux en haut (hors ligne, nouvelle version) */
+  #bandeaux { position: sticky; top: 0; z-index: calc(var(--z-nav) + 1); padding-top: var(--sur-haut); background: var(--carte-2); }
+  #bandeaux:empty { display: none; }
+  .bandeau { display: flex; align-items: center; justify-content: center; gap: var(--e-3); flex-wrap: wrap; min-height: 36px; padding: var(--e-1) var(--e-4); font-size: var(--t-petit); color: var(--texte); text-align: center; }
+  .bandeau .btn { min-height: 32px; }
+  body.avec-bandeau .titre-page { top: 0; }
+  @media (min-width: 900px) { body.app #bandeaux { margin-left: 0; } }
+
+  /* Titres de blocs et rangées */
+  .titre-bloc { font-size: var(--t-petit); font-family: var(--police-texte); font-weight: 600; color: var(--doux); text-transform: uppercase; letter-spacing: .04em; margin: var(--e-2) var(--e-1) var(--e-2); }
+  .rangee-boutons { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-3); }
+  .rangee-boutons:not(:has(:not([hidden]))) { display: none; }
+  .actions-titre { display: flex; gap: var(--e-2); }
+  .centre { text-align: center; }
+  .liste > li > .btn { flex: none; }
+  .liste > li.passe-a-la-ligne { flex-wrap: wrap; padding-block: var(--e-3); }
+  .liste > li.passe-a-la-ligne > div { min-width: 200px; overflow-wrap: anywhere; }
+
+  /* Réglages : rappels */
+  .rappel > div { gap: var(--e-3); padding: var(--e-1) 0; }
+  .rappel .choix { width: 100%; }
+  .rappel .choix > span { flex: 1; }
+  .rappel .choix small { display: block; color: var(--doux); }
+  .rappel-reglages { display: flex; flex-wrap: wrap; gap: var(--e-2); align-items: center; }
+  .rappel-reglages input[type="time"] { min-height: 38px; padding: 0 var(--e-3); border: 1px solid var(--bord); border-radius: var(--rayon-champ); background: var(--carte); font-variant-numeric: tabular-nums; }
+  .segments.jours button { padding: 0 10px; min-width: 34px; }
+
+  /* Fenêtre « Plus » */
+  .lien-plus { display: flex; align-items: center; gap: var(--e-3); width: 100%; min-height: 44px; color: var(--texte); text-decoration: none; }
+  .lien-plus span { flex: 1; }
+}
