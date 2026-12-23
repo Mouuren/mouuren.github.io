@@ -37,19 +37,27 @@
 .tdb > .bloc-cote { order: 9; }
 .bloc-planning { display: flex; flex-direction: column; gap: var(--e-4); }
 @media (min-width: 900px) {
-  .tdb { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 320px; grid-template-areas: "meteo seance cote" "planning planning cote"; align-items: start; gap: 18px; }
+  .tdb { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 320px; grid-template-areas: "meteo seance cote" "planning planning cote" "actus actus cote"; align-items: start; gap: 18px; }
   .bloc-meteo { grid-area: meteo; }
   .bloc-seance { grid-area: seance; }
   .bloc-cote { grid-area: cote; display: flex; flex-direction: column; gap: 18px; }
   .bloc-planning { grid-area: planning; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .bloc-actus { grid-area: actus; }
   /* Si la séance est masquée, la météo prend la place */
   .tdb:has(.bloc-seance[hidden]) .bloc-meteo { grid-column: 1 / 3; }
   .tdb:has(.bloc-meteo[hidden]) .bloc-seance { grid-column: 1 / 3; }
 }
 @media (min-width: 900px) and (max-width: 1179px) {
-  .tdb { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "meteo seance" "planning planning" "cote cote"; }
+  .tdb { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "meteo seance" "planning planning" "actus actus" "cote cote"; }
   .bloc-cote { display: grid; grid-template-columns: 1fr 1fr; }
 }
+
+/* ----- 5 news du matin ----- */
+.actus { list-style: none; padding: 0; }
+.actus li + li { border-top: 1px solid var(--bord); }
+.actus a { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; color: var(--texte); text-decoration: none; overflow-wrap: anywhere; }
+.actus strong { font-size: var(--t-petit); font-weight: 600; line-height: 1.35; }
+.actus small { color: var(--doux); }
 
 /* ----- Météo ----- */
 .heros { position: relative; overflow: hidden; border-radius: var(--rayon); padding: 18px; color: #fff; }

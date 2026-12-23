@@ -1,7 +1,7 @@
 /* Page « Aujourd'hui » : le tableau de bord du matin.
-   Téléphone : météo, planning, séance du jour (ordre et blocs choisis dans Réglages).
+   Téléphone : météo, planning, séance du jour, 5 news (ordre et blocs choisis dans Réglages).
    PC : un seul écran, météo sur 5 jours et séance en haut, planning d'aujourd'hui et de demain,
-   et une colonne avec les applis récentes et les stats de la semaine. */
+   les 5 news de Veille en dessous, et une colonne avec les applis récentes et les stats de la semaine. */
 import { local } from '../../socle/base.js';
 import { ic, maj, dateLongue, heure, jourLocal, plusJours, duree, pluriel, JOURS_COURTS, versDate, ligneAppli, appli } from './commun.js';
 import { chargerMeteo, villeDe, moments, prochainsJours, phraseUtile, decrire } from './meteo.js';
@@ -13,6 +13,7 @@ export const BLOCS = [
   { id: 'meteo', nom: 'Météo' },
   { id: 'planning', nom: 'Planning' },
   { id: 'seance', nom: 'Séance du jour' },
+  { id: 'actus', nom: '5 news du matin' },
 ];
 
 let ctxC, elC, minuterie, params = {}, agenda = null, manuels = [];
@@ -35,6 +36,7 @@ export async function afficher(el, ctx) {
         <div class="carte" id="tdb-aujourdhui"><div class="c-tete">${ic('calendar-days')} Aujourd'hui</div><div class="squelette" style="height:140px"></div></div>
         <div class="carte solo-pc-bloc" id="tdb-demain"><div class="c-tete">${ic('calendar')} Demain</div><div class="squelette" style="height:140px"></div></div>
       </section>
+      <section class="bloc-actus" style="--ordre:${ordre.indexOf('actus')}" hidden></section>
     </div>
     <dialog class="fenetre" id="dlg-ev" aria-labelledby="dlg-ev-titre"></dialog>`;
 
@@ -43,7 +45,7 @@ export async function afficher(el, ctx) {
   // Paramètres à jour (Supabase), puis chaque bloc se remplit dès que ses données arrivent
   try { params = await ctx.parametres.lire(); local.ecrire('params-hub', params); } catch { /* copie locale */ }
   appliquerOrdre();
-  await Promise.allSettled([blocMeteo(), blocPlanning(), blocSeance(), blocCote()]);
+  await Promise.allSettled([blocMeteo(), blocPlanning(), blocSeance(), blocCote(), blocActus()]);
 
   clearInterval(minuterie);
   minuterie = setInterval(() => { enTete(); dessinerPlanning(); }, 60000);
@@ -53,7 +55,7 @@ export function quitter() { clearInterval(minuterie); }
 
 export async function rafraichir() {
   enTete();
-  await Promise.allSettled([blocMeteo(), blocPlanning(), blocSeance(), blocCote()]);
+  await Promise.allSettled([blocMeteo(), blocPlanning(), blocSeance(), blocCote(), blocActus()]);
 }
 
 /* ---------- En-tête : salutation selon l'heure, date ---------- */
@@ -80,7 +82,8 @@ function appliquerOrdre() {
     const s = elC.querySelector('.bloc-' + b.id);
     if (!s) continue;
     s.style.setProperty('--ordre', ordre.indexOf(b.id));
-    s.hidden = (params.masques ?? []).includes(b.id);
+    // Le bloc des news reste caché tant qu'il n'a rien à montrer
+    s.hidden = (params.masques ?? []).includes(b.id) || (b.id === 'actus' && !s.children.length);
   }
 }
 
@@ -275,6 +278,52 @@ async function blocSeance() {
         <div><span>${'LMMJVSD'[i]}</span><i class="rond ${j.fait ? 'fait' : j.aujourdhui ? 'ici' : ''}">${j.fait ? ic('check', 'petite') : ''}</i><small>${j.type}</small></div>`).join('')}</div>
       ${lienAllure}
     </div>`;
+}
+
+/* ---------- 5 news du matin (Veille, en lecture seule) ---------- */
+async function lireActus() {
+  // Rien tant que Veille n'est pas en ligne
+  if (!(await fetch('/Veille/appli/config.js', { cache: 'no-store' })).ok) return [];
+  const sources = await ctxC.sb.from('veille_sources').select('id,nom,favori');
+  if (sources.error) throw sources.error;
+  const favoris = sources.data.filter(s => s.favori).map(s => s.id);
+  const nonLus = () => ctxC.sb.from('veille_articles').select('id,titre,lien,publie_le,groupe,source_id').eq('lu', false).order('publie_le', { ascending: false });
+  const [prefere, tous] = await Promise.all([favoris.length ? nonLus().in('source_id', favoris).limit(30) : { data: [] }, nonLus().limit(60)]);
+  if (tous.error) throw tous.error;
+  // Favorites d'abord, puis les autres ; un article par sujet, 2 par source au maximum
+  const groupes = new Set(), parSource = {}, choix = [];
+  for (const a of [...(prefere.data ?? []), ...tous.data]) {
+    if (groupes.has(a.groupe) || (parSource[a.source_id] ?? 0) >= 2) continue;
+    groupes.add(a.groupe);
+    parSource[a.source_id] = (parSource[a.source_id] ?? 0) + 1;
+    choix.push({ titre: a.titre, lien: a.lien, publie_le: a.publie_le, source: sources.data.find(s => s.id === a.source_id)?.nom ?? '' });
+    if (choix.length === 5) break;
+  }
+  return choix;
+}
+
+async function blocActus() {
+  const zone = elC.querySelector('.bloc-actus');
+  if (!zone || (params.masques ?? []).includes('actus')) return;
+  let liste;
+  try {
+    liste = await lireActus();
+    local.ecrire('actus', liste);
+  } catch {
+    liste = local.lire('actus', []);   // hors ligne : la dernière liste connue
+  }
+  const e = ctxC.echapper;
+  const quand = iso => {
+    const d = new Date(iso);
+    return jourLocal(d) === jourLocal() ? heure(d) : `${JOURS_COURTS[d.getDay()]} ${heure(d)}`;
+  };
+  zone.innerHTML = liste.length ? `
+    <div class="carte">
+      <div class="c-tete">${ic('newspaper')} 5 news du matin<a class="lien" href="/Veille/" target="_blank" rel="noopener">Tout voir</a></div>
+      <ul class="actus">${liste.map(a => `
+        <li><a href="${/^https?:/i.test(a.lien) ? e(a.lien) : '#'}" target="_blank" rel="noopener"><strong>${e(a.titre)}</strong><small>${e(a.source)} · ${quand(a.publie_le)}</small></a></li>`).join('')}</ul>
+    </div>` : '';
+  zone.hidden = !liste.length || (params.masques ?? []).includes('actus');
 }
 
 /* ---------- Colonne de droite sur PC : applis récentes et semaine ---------- */
