@@ -12,7 +12,7 @@ const CONFIG = {
     nom: 'Hub',
     nomCourt: 'Hub',
     description: 'Le tableau de bord du matin et la porte d\'entrée de toutes mes applis.',
-    version: '1.1.0',           // à monter à chaque livraison : renouvelle le cache et affiche le Quoi de neuf
+    version: '1.0.0',           // à monter à chaque livraison : renouvelle le cache et affiche le Quoi de neuf
   },
 
   // ---------- Identité : piste Aube, titres Space Grotesk, logo « soleil aube » ----------
@@ -82,7 +82,6 @@ const CONFIG = {
     { id: 'intrigue', nom: 'Intrigue', categorie: 'loisirs', adresse: '/Intrigue/', icone: '/Intrigue/icon.png', couleur: '#ff9e6d', description: 'Séries, films et mangas' },
     { id: 'jeux', nom: 'Jeux', categorie: 'loisirs', adresse: '/Jeux/', icone: '/Jeux/appli/icones/icone-192.png', couleur: '#ffc21a', description: 'Mini-jeux du jour' },
     { id: 'journal', nom: 'Journal de stage', categorie: 'etudes', adresse: '/Journal/', icone: '/Journal/appli/icones/icone-192.png', couleur: '#d91f3f', description: 'Une entrée par jour' },
-    { id: 'veille', nom: 'Veille', categorie: 'tech', adresse: '/Veille/', icone: '/Veille/appli/icones/icone-192.png', couleur: '#1d4ed8', description: 'Actu tech et versions' },
   ],
 
   // Ville par défaut de la météo (modifiable dans Réglages)
